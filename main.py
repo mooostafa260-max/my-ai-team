@@ -35,7 +35,9 @@ MANAGER = ("صنّف رسالة المستخدم بكلمة واحدة فقط م
 
 def http(url, data=None, headers=None):
     body = json.dumps(data).encode() if isinstance(data, dict) else data
-    req = urllib.request.Request(url, data=body, headers=headers or {})
+    hdrs = {"User-Agent": "Mozilla/5.0 (compatible; my-ai-team/1.0)", "Accept": "application/json"}
+    hdrs.update(headers or {})
+    req = urllib.request.Request(url, data=body, headers=hdrs)
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
 

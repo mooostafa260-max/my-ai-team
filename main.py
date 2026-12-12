@@ -51,8 +51,9 @@ def ask(system, user, max_tokens=1500):
         out = http("https://api.groq.com/openai/v1/chat/completions", body,
                    {"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"})
     except urllib.error.HTTPError as e:
-        print("GROQ ERROR", e.code, e.read().decode("utf-8", "replace")[:500])
-        raise
+        detail = e.read().decode("utf-8", "replace")[:400]
+        print("GROQ ERROR", e.code, detail)
+        raise RuntimeError(f"Groq {e.code}: {detail}") from e
     return (out["choices"][0]["message"].get("content") or "").strip()
 
 def send(chat_id, text):
@@ -96,7 +97,7 @@ def main():
             send(chat_id, handle(text))
         except Exception as e:
             print("خطأ:", type(e).__name__, e)
-            send(chat_id, "حصل خطأ مؤقت 😕 جرب بعد شوية.")
+            send(chat_id, f"حصل خطأ 😕\nالسبب: {type(e).__name__}: {str(e)[:500]}")
         done += 1
 
 if __name__ == "__main__":

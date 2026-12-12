@@ -1,6 +1,6 @@
 """فريقي الذكي - الجزء 3: المدير + المعلم + صانع المحتوى + المبرمج + المراجع.
 يعمل على GitHub Actions. بدون أي مكتبات خارجية."""
-import json, os, re, sys, urllib.request, urllib.parse
+import json, os, re, sys, urllib.error, urllib.request, urllib.parse
 
 def clean(v, pat):
     """يلتقط المفتاح الصحيح من وسط أي نص زائد (عربي أو مسافات)."""
@@ -44,18 +44,23 @@ def tg(method, **params):
     return http(url, urllib.parse.urlencode(params).encode())
 
 def ask(system, user, max_tokens=1500):
-    out = http("https://api.groq.com/openai/v1/chat/completions",
-        {"model": MODEL, "max_tokens": max_tokens, "temperature": 0.4,
-         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
-        {"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"})
-    return out["choices"][0]["message"]["content"].strip()
+    body = {"model": MODEL, "max_tokens": max_tokens, "temperature": 0.4,
+            "reasoning_effort": "low",
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    try:
+        out = http("https://api.groq.com/openai/v1/chat/completions", body,
+                   {"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"})
+    except urllib.error.HTTPError as e:
+        print("GROQ ERROR", e.code, e.read().decode("utf-8", "replace")[:500])
+        raise
+    return (out["choices"][0]["message"].get("content") or "").strip()
 
 def send(chat_id, text):
     for i in range(0, len(text) or 1, 4000):
         tg("sendMessage", chat_id=chat_id, text=text[i:i+4000] or "…")
 
 def handle(text):
-    role = ask(MANAGER, text, 10).lower()
+    role = ask(MANAGER, text, 300).lower()
     role = next((r for r in ROLES if r in role), "chat")
     name, prompt = ROLES[role]
     draft = ask(prompt, text)

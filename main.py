@@ -2,9 +2,9 @@
 يعمل على GitHub Actions. بدون أي مكتبات خارجية."""
 import json, os, sys, urllib.request, urllib.parse
 
-TG_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
-GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
-OWNER = os.environ.get("OWNER_CHAT_ID", "").strip()
+TG_TOKEN = "".join(os.environ.get("TELEGRAM_TOKEN", "").split())
+GROQ_KEY = "".join(os.environ.get("GROQ_API_KEY", "").split())
+OWNER = "".join(os.environ.get("OWNER_CHAT_ID", "").split())
 MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 MAX_PER_RUN = 5
 

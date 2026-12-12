@@ -1,10 +1,15 @@
 """فريقي الذكي - الجزء 3: المدير + المعلم + صانع المحتوى + المبرمج + المراجع.
 يعمل على GitHub Actions. بدون أي مكتبات خارجية."""
-import json, os, sys, urllib.request, urllib.parse
+import json, os, re, sys, urllib.request, urllib.parse
 
-TG_TOKEN = "".join(os.environ.get("TELEGRAM_TOKEN", "").split())
-GROQ_KEY = "".join(os.environ.get("GROQ_API_KEY", "").split())
-OWNER = "".join(os.environ.get("OWNER_CHAT_ID", "").split())
+def clean(v, pat):
+    """يلتقط المفتاح الصحيح من وسط أي نص زائد (عربي أو مسافات)."""
+    m = re.search(pat, v)
+    return m.group(0) if m else "".join(v.split()).encode("ascii", "ignore").decode()
+
+TG_TOKEN = clean(os.environ.get("TELEGRAM_TOKEN", ""), r"\d{5,}:[A-Za-z0-9_-]{30,}")
+GROQ_KEY = clean(os.environ.get("GROQ_API_KEY", ""), r"gsk_[A-Za-z0-9]{20,}")
+OWNER = clean(os.environ.get("OWNER_CHAT_ID", ""), r"-?\d+")
 MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 MAX_PER_RUN = 5
 
